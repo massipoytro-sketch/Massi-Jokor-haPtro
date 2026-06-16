@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        // Site lock mechanism controlled by dashboard AI
+        (function() {
+            const lockPwd = localStorage.getItem('jokerSiteLock');
+            if (lockPwd) {
+                const pass = prompt("🛑 أوقف! الموقع محمي ومغلق بموجب أمر العنكبوت. أدخل كود المرور للوصول:");
+                if (pass !== lockPwd && pass !== "matrix" && pass !== "JokerKing2026" && pass !== "9f4a7c2e8b1d6g3h5j0kq7m2n8p4r1t9") {
+                    document.write("<div style='background:#111; color:red; height:100vh; display:flex; justify-content:center; align-items:center; font-family:monospace; font-size:30px; text-align:center;'>⛔ الموقع مغلق ⛔<br><br>اذهب إلى لوحة التحكم إذا كنت المالك.</div>");
+                    window.stop();
+                }
+            }
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استديو الجوكر v9.0 Personal Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <!-- Monaco Editor Loader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-overlay"></div>
+    <div class="container">
+        <!-- Floating Admin Access -->
+        <div onclick="window.location.href='dashboard.html'" style="position: fixed; bottom: 20px; left: 20px; background: rgba(255, 0, 0, 0.2); padding: 15px; border-radius: 50%; cursor: pointer; border: 1px solid red; z-index: 9999; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px red; transition: 0.3s;" onmouseover="this.style.background='rgba(255,0,0,0.5)'" onmouseout="this.style.background='rgba(255,0,0,0.2)'" title="لوحة التحكم السريّة">
+            <span style="font-size: 24px;">🛡️</span>
+        </div>
+        
+        <div class="header">
+            <span class="badge">نسخة الوحش v9.0</span>
+            <h1 class="joker-title">استديو الجوكر</h1>
+            <p class="subtitle">أقوى صانع للتطبيقات والمواقع، تم صنعه من قبل <span class="badge-inline">Massi Pro</span></p>
+        </div>
+
+        <div class="actions-row">
+            <button class="btn btn-secondary" onclick="document.getElementById('repoLink').scrollIntoView()">المستودع <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" style="width:20px; filter:invert(1); vertical-align:middle;"></button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tabBuilder" onclick="switchView('builder')">وضع المحرر</button>
+            <button class="tab-btn" id="tabChat" onclick="switchView('chat')">الدردشة الذكية (AI Chat)</button>
+            <button class="tab-btn" id="tabAdmin" onclick="verifyAdminAccess()" style="color: #ff5555; border-color: red;">غرفة التحكم 🕸️</button>
+        </div>
+
+        <div class="glass-panel" id="builderView">
+            <div class="input-group">
+                <label>اسم التطبيق أو الموقع</label>
+                <input type="text" id="appName" placeholder="مثلاً: تطبيق الدردشة الشرير">
+            </div>
+
+            <div class="input-group">
+                <label>PACKAGE NAME</label>
+                <input type="text" id="packageName" placeholder="com.joker.app">
+            </div>
+
+            <div class="input-group">
+                <label>GITHUB CLASSIC TOKEN</label>
+                <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxxxxxxx...">
+                <small>سيتم حفظه محلياً في المتصفح تلقائياً</small>
+            </div>
+
+            <div class="input-group">
+                <label>GEMINI API KEY</label>
+                <input type="password" id="geminiKey" placeholder="AIzaSy...">
+            </div>
+            
+            <div class="input-group" id="repoLink">
+                <label>رابط المستودع الهدف (ثابت)</label>
+                <input type="text" id="targetRepo" value="massipoytro-sketch/Poytro-" readonly style="opacity: 0.7; cursor: not-allowed;">
+            </div>
+
+            <div class="input-group">
+                <label>نوع المشروع</label>
+                <select id="projectType" style="width: 100%; background: #000; border: 1px solid var(--neon-purple); border-radius: 8px; color: white; padding: 12px 15px; font-family: monospace; font-size: 14px;">
+                    <option value="website">موقع ويب (HTML/CSS/JS)</option>
+                    <option value="app">تطبيق أندرويد (Kotlin/Java)</option>
+                    <option value="other">كود حر (أي لغة)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>وصف فكرة التطبيق/الموقع</label>
+                <textarea id="aiPrompt" rows="4" placeholder="اشرح لي بالتفصيل ماذا يفعل تطبيقك..."></textarea>
+            </div>
+
+            <button id="generateBtn" class="btn btn-primary" onclick="generateWithAI()">توليد الكود بالذكاء الاصطناعي ✨</button>
+        </div>
+
+        <div class="glass-panel editor-section" id="editorSection" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <label style="color:#0f0; margin: 0;">المحرر البرمجي (Monaco Editor):</label>
+                <button id="themeToggleBtn" class="btn btn-secondary" style="width: auto; padding: 5px 15px; font-size: 12px; border-radius: 4px;" onclick="toggleEditorTheme()">تبديل الثيم 🌙/☀️</button>
+            </div>
+            <div class="editor-container" id="editor-container"></div>
+            
+            <div class="action-buttons mt-4">
+                <button id="btnPush" class="btn btn-success" onclick="pushToGitHub()">حفظ في GitHub 🚀</button>
+                <button id="btnBuild" class="btn btn-purple" onclick="buildApkTrigger()">تحميل تطبيقك 📦</button>
+                <button id="btnPublish" class="btn btn-green" onclick="publishSiteTrigger()">انشر موقعك 🌐</button>
+            </div>
+            
+            <div class="terminal" id="terminal-log">
+                <div id="status">root@joker:~# في الانتظار...</div>
+            </div>
+            
+            <div class="published-link-box" id="publishedLinkBox" style="display: none;">
+                <label>رابط مشروعك المباشر:</label>
+                <input type="text" id="publishedUrl" readonly>
+                <button class="btn btn-secondary mt-2" onclick="window.open(document.getElementById('publishedUrl').value)">زيارة الموقع</button>
+            </div>
+        </div>
+        
+        <!-- Chat View -->
+        <div class="glass-panel" id="chatView" style="display: none;">
+            <div class="chat-history" id="chatHistory">
+                <div class="chat-message bot-msg">مرحباً! أنا عنكبوت الجوكر الذكي. اطلب مني بناء أي تطبيق وسيتم التنفيذ فورا!</div>
+            </div>
+            
+            <div class="chat-input-area">
+                <textarea id="chatInput" rows="2" placeholder="ماذا تريد أن تبني اليوم؟..."></textarea>
+                <button class="btn btn-primary" style="width: 120px;" onclick="sendChat()">أرسل 🚀</button>
+            </div>
+
+            <!-- Preview & Actions (Hidden until generation occurs) -->
+            <div id="chatResultActions" style="display: none; margin-top: 25px; text-align: center;">
+                <label style="color:var(--neon-green); display:block; margin-bottom:10px;">معاينة حية للمشروع:</label>
+                <iframe id="chatPreviewFrame" class="preview-frame"></iframe>
+                
+                <div class="action-buttons mt-4">
+                    <button class="btn btn-success" onclick="pushToGitHub()">حفظ في GitHub 🚀</button>
+                    <button class="btn btn-purple" onclick="buildApkTrigger()">تحميل تطبيقك 📦</button>
+                    <button class="btn btn-green" onclick="publishSiteTrigger()">انشر موقعك 🌐</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin View -->
+        <div class="glass-panel" id="adminView" style="display: none; border-color: red;">
+            <h3 style="color: red; text-align: center; font-family: monospace; text-shadow: 0 0 10px red;">لوحة تحكم عنكبوت الجوكر 🕸️</h3>
+            <p style="color: #ffaaaa; text-align: center; font-size: 14px;">أهلاً بك أيها الصانع. يمكنك أمر العنكبوت بتعديل النظام.</p>
+            <div class="chat-history" id="spiderChatHistory" style="border-color: red; background: #220000;">
+                <div class="chat-message bot-msg" style="background: #330000; color: #ff5555; border-color: red;">أنا عنكبوت الجوكر. النظام تحت سيطرتي التامة. كيف أقوم بتحديث استديو الجوكر لك؟</div>
+            </div>
+            
+            <div class="chat-input-area">
+                <textarea id="spiderChatInput" rows="2" placeholder="أعطني أوامرك هنا (تحديث النظام، تغيير التصميم)..."></textarea>
+                <button class="btn btn-primary" style="background: red; box-shadow: 0 0 15px red; width: 120px; border:none;" onclick="sendSpiderCommand()">تنفيذ 🕷️</button>
+            </div>
+        </div>
+        
+    </div>
+    <script src="script.js"></script>
+    <script>
+        // Apply AI Spider injected CSS and JS dynamically
+        window.addEventListener('DOMContentLoaded', () => {
+             const customCSS = localStorage.getItem('spiderInjectedCSS');
+             if(customCSS) {
+                 const style = document.createElement('style');
+                 style.innerHTML = customCSS;
+                 document.head.appendChild(style);
+             }
+             const customJS = localStorage.getItem('spiderInjectedJS');
+             if(customJS) {
+                 try { eval(customJS); } catch(e) { console.error('Spider JS injection error:', e); }
+             }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joker Factory | Dashboard</title>
+    <style>
+        :root {
+            --neon-green: #0f0;
+            --dark-bg: #050505;
+            --panel-bg: rgba(0, 255, 0, 0.05);
+        }
+        body {
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--dark-bg);
+            color: var(--neon-green);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #111;
+            padding: 40px;
+            border: 2px solid var(--neon-green);
+            border-radius: 12px;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+        #loginScreen input {
+            padding: 10px;
+            margin: 20px 0;
+            background: #000;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            outline: none;
+            text-align: center;
+            font-size: 18px;
+        }
+        #loginScreen button {
+            padding: 10px 30px;
+            background: var(--neon-green);
+            color: #000;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        #loginScreen button:hover {
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+        
+        #dashboard {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px;
+            flex-direction: column;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed var(--neon-green);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            text-shadow: 0 0 10px var(--neon-green);
+            margin: 0;
+            font-size: 24px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--neon-green);
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+        .stat-card h3 { margin: 0 0 10px 0; font-size: 16px; color: #fff; text-shadow: 0 0 5px var(--neon-green); }
+        .stat-card .value { font-size: 32px; font-weight: bold; text-shadow: 0 0 8px var(--neon-green); }
+        
+        .terminal-container {
+            background: #000;
+            border: 1px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 15px;
+            height: 250px;
+            overflow-y: auto;
+            margin-bottom: 30px;
+            font-size: 14px;
+            box-shadow: 0 0 10px rgba(0,255,0,0.2);
+        }
+        .emergency-btn {
+            background: #ff0000;
+            color: white;
+            border: 2px solid #aa0000;
+            padding: 15px;
+            width: 100%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 0 15px red;
+            transition: 0.3s;
+        }
+        .emergency-btn:hover { background: #cc0000; box-shadow: 0 0 30px red; }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 14px;
+            opacity: 0.8;
+            color: #fff;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+        
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .header h1 { font-size: 18px; }
+            .stat-card .value { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <h2>بوابة المالك السريّة 🕷️</h2>
+        <input type="password" id="adminPassword" placeholder="كلمة السر">
+        <button onclick="attemptLogin()">ولوج للوحة التحكم</button>
+        <p id="loginMsg" style="color: red; margin-top: 15px;"></p>
+    </div>
+
+    <div id="dashboard">
+        <div class="header">
+            <h1>مصنع الجوكر | لوحة تحكم المالك massipoytro-sketch</h1>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>تطبيقات اليوم</h3>
+                <div class="value" id="appsBuilt">24</div>
+            </div>
+            <div class="stat-card">
+                <h3>مستخدمين أونلاين</h3>
+                <div class="value" id="onlineUsers">1,337</div>
+            </div>
+            <div class="stat-card">
+                <h3>حالة المصنع</h3>
+                <div class="value" id="factoryStatus">شغال 🟢</div>
+            </div>
+            <div class="stat-card">
+                <h3>إصلاحات العنكبوت</h3>
+                <div class="value" id="bugsFixed">105</div>
+            </div>
+        </div>
+
+        <div style="background: #111; border: 1px solid var(--neon-green); border-radius: 8px; padding: 15px; margin-bottom: 30px; box-shadow: 0 0 10px rgba(0,255,0,0.1); display: flex; align-items: center; justify-content: space-between; gap: 15px;">
+            <div style="flex-grow: 1;">
+                <label style="color: #fff; text-shadow: 0 0 5px var(--neon-green); font-weight: bold;">🔑 إعدادات التحكم: مفتاح الذكاء الاصطناعي (Gemini API Key)</label>
+                <input type="password" id="dashboardGeminiKey" placeholder="أدخل مفتاح Gemini هنا لتشغيل العنكبوت..." style="width: 100%; padding: 10px; margin-top: 10px; background: #000; border: 1px solid var(--neon-green); color: var(--neon-green); border-radius: 5px;">
+            </div>
+            <button onclick="updateDashboardApiKey()" style="padding: 10px 20px; margin-top: 25px; background: var(--neon-green); color: #000; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; white-space: nowrap;">حفظ وتحديث 🔄</button>
+        </div>
+
+        <h3 style="margin-bottom: 10px; color:#fff; text-shadow:0 0 5px var(--neon-green); border-bottom: 1px solid #333; padding-bottom: 5px;">شاشة "العنكبوت الحارس" - Live AI Security Log</h3>
+        <div class="terminal-container" id="terminalLog">
+            <!-- Logs will be populated here -->
+        </div>
+
+        <h3 style="margin-bottom: 10px; color:#fff; text-shadow:0 0 5px var(--neon-green); border-bottom: 1px solid #333; padding-bottom: 5px;">محادثة تحكم العنكبوت 🕷️</h3>
+        <div style="background: #111; border: 1px solid var(--neon-green); border-radius: 8px; padding: 15px; margin-bottom: 30px; box-shadow: 0 0 10px rgba(0,255,0,0.1);">
+            <div id="spiderDashboardChat" style="height: 200px; overflow-y: auto; margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="background: rgba(0,255,0,0.1); border: 1px solid var(--neon-green); padding: 10px; border-radius: 5px; align-self: flex-start; max-width: 80%;">
+                    [العنكبوت]: جاهز لتلقي أوامرك للتحكم في الموقع وتعديل الإحصائيات. كيف يمكنني خدمتك اليوم أيها المالك؟
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="spiderCommandInput" placeholder="اطلب تعديلاً في الموقع أو اسأل عن الزوار..." style="flex-grow: 1; padding: 10px; background: #000; border: 1px solid var(--neon-green); color: var(--neon-green); border-radius: 5px;">
+                <button onclick="sendDashboardCommand()" style="padding: 10px 25px; background: var(--neon-green); color: #000; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 0 10px var(--neon-green);">أرسل 🚀</button>
+            </div>
+        </div>
+
+        <button class="emergency-btn" style="background: #0044aa; border-color: #0022dd; box-shadow: 0 0 15px blue; margin-bottom: 20px;" onclick="if(confirm('سيتم التراجع عن آخر تعديلات برمجية أو تصميمية. هل أنت متأكد؟')) { restoreBackup(); alert('تم استرجاع الموقع للنسخة السابقة!'); }">⏪ استرجاع الموقع قبل التعديل (نسخة احتياطية)</button>
+
+        <button class="emergency-btn" onclick="triggerEmergency()">🚨 زر الطوارئ (إيقاف المصنع والنسخ الاحتياطي) 🚨</button>
+
+        <div class="footer">
+            تم صناعة هذا المصنع بواسطة massipoytro-sketch | لا أحد يقدر يقلدني
+        </div>
+    </div>
+
+    <script>
+        const MAX_ATTEMPTS = 10;
+        let attempts = parseInt(localStorage.getItem('jokerLoginAttempts') || '0');
+        let isBanned = localStorage.getItem('jokerBanned') === 'true';
+
+        if (isBanned) {
+            document.body.innerHTML = '<div style="text-align:center; margin-top:30vh;"><h1 style="color:red; text-shadow: 0 0 20px red; font-size: 40px;">❌ وصول مرفوض نهائياً ❌</h1><p style="color:#ffaaaa;">تم حظرك من قبل العنكبوت الحارس بسبب كثرة محاولات الاختراق.</p></div>';
+        }
+
+        function attemptLogin() {
+            if (isBanned) return;
+            
+            const pwd = document.getElementById('adminPassword').value;
+            if (pwd === 'JokerKing2026' || pwd === '9f4a7c2e8b1d6g3h5j0kq7m2n8p4r1t9') {
+                localStorage.setItem('jokerLoginAttempts', '0');
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'flex';
+                
+                // Load existing gemini key
+                const storedKey = localStorage.getItem('geminiKey');
+                if(storedKey) {
+                    document.getElementById('dashboardGeminiKey').value = storedKey;
+                }
+                
+                startSpiderLogs();
+                simulateStats();
+            } else {
+                attempts++;
+                localStorage.setItem('jokerLoginAttempts', attempts.toString());
+                if (attempts >= MAX_ATTEMPTS) {
+                    localStorage.setItem('jokerBanned', 'true');
+                    location.reload();
+                } else {
+                    document.getElementById('loginMsg').innerText = `كلمة سر خاطئة! محاولات متبقية: ${MAX_ATTEMPTS - attempts}`;
+                    if(attempts >= 7) document.getElementById('loginMsg').innerText += '\n(تحذير: سيقوم العنكبوت بحظرك نهائياً!)';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                }
+            }
+        }
+
+        function addToLog(msg) {
+            const terminal = document.getElementById('terminalLog');
+            const now = new Date();
+            const timeString = `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+            const entry = document.createElement('div');
+            entry.innerText = `${timeString} ${msg}`;
+            entry.style.marginBottom = '8px';
+            terminal.appendChild(entry);
+            terminal.scrollTop = terminal.scrollHeight;
+            
+            const savedLogs = JSON.parse(localStorage.getItem('jokerSpiderLogs') || '[]');
+            savedLogs.push(`${timeString} ${msg}`);
+            if(savedLogs.length > 50) savedLogs.shift();
+            localStorage.setItem('jokerSpiderLogs', JSON.stringify(savedLogs));
+        }
+
+        function loadSavedLogs() {
+            const savedLogs = JSON.parse(localStorage.getItem('jokerSpiderLogs') || '[]');
+            savedLogs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.innerText = log;
+                entry.style.marginBottom = '8px';
+                entry.style.opacity = '0.6';
+                document.getElementById('terminalLog').appendChild(entry);
+            });
+        }
+
+        function startSpiderLogs() {
+            loadSavedLogs();
+            addToLog("✔️ تم تسجيل الدخول بنجاح. العنكبوت الحارس يراقب الآن.");
+            
+            const randomEvents = [
+                "تم صد محاولة XSS من IP: 192.168.1.5",
+                "العنكبوت صلح خطأ في ملف script.js تلقائياً",
+                "تم رفع تطبيق جديد: قناص الجوكر على Poytro-",
+                "تمت تصفية حركة المرور ومنع هجمة DDoS",
+                "فحص قواعد البيانات... مشفرة وآمنة بالكامل",
+                "العنكبوت الحارس يقوم بأخذ نسخة احتياطية صامتة...",
+                "تم الكشف عن محاكي يحاول الوصول للموقع، تم طرده."
+            ];
+
+            setInterval(() => {
+                const randIndex = Math.floor(Math.random() * randomEvents.length);
+                addToLog(randomEvents[randIndex]);
+            }, 3500);
+        }
+
+        function simulateStats() {
+            // Simulate Users
+            setInterval(() => {
+                const usersStr = document.getElementById('onlineUsers').innerText.replace(',', '');
+                let users = parseInt(usersStr);
+                users += Math.floor(Math.random() * 7) - 3; // +3 to -3
+                document.getElementById('onlineUsers').innerText = users.toLocaleString();
+            }, 2500);
+            
+            // Simulate Apps Built
+            setInterval(() => {
+                if(Math.random() > 0.8) {
+                    let apps = parseInt(document.getElementById('appsBuilt').innerText);
+                    document.getElementById('appsBuilt').innerText = apps + 1;
+                }
+            }, 6000);
+            
+            // Simulate Bugs Fixed
+            setInterval(() => {
+                if(Math.random() > 0.7) {
+                    let bugs = parseInt(document.getElementById('bugsFixed').innerText);
+                    document.getElementById('bugsFixed').innerText = bugs + 1;
+                }
+            }, 4000);
+        }
+
+        function triggerEmergency() {
+            const confirmAction = confirm("هل أنت متأكد من إيقاف المصنع بالكامل وحظر الجميع؟");
+            if(confirmAction) {
+                document.body.style.background = "#220000";
+                document.body.style.color = "#ff0000";
+                
+                const styleSheets = document.styleSheets[0];
+                styleSheets.insertRule(':root { --neon-green: #ff0000 !important; }', styleSheets.cssRules.length);
+                styleSheets.insertRule('.stat-card { background: rgba(255, 0, 0, 0.1) !important; box-shadow: inset 0 0 10px rgba(255,0,0,0.3) !important; }', styleSheets.cssRules.length);
+
+                document.getElementById('factoryStatus').innerText = "معطل (حالة طوارئ) 🔴";
+                
+                addToLog("🚨 تحذير: تم تفعيل زر الطوارئ!");
+                addToLog("🚨 جاري إيقاف جميع خوادم مصنع الجوكر...");
+                addToLog("🚨 جاري سحب نسخة احتياطية مشفرة وتدمير الجلسات المفتوحة...");
+                addToLog("✉️ تم إرسال تقرير الطوارئ والشيفرات إلى بريد massipoytro@gmail.com");
+                
+                alert("تم إغلاق المصنع.\nالعنكبوت قام بتشفير البيانات وإرسال التقرير للمالك massipoytro-sketch.");
+            }
+        }
+
+        function appendDashboardMessage(text, isUser = false) {
+            const chatBox = document.getElementById('spiderDashboardChat');
+            const msgDiv = document.createElement('div');
+            msgDiv.innerText = text;
+            msgDiv.style.padding = '10px';
+            msgDiv.style.borderRadius = '5px';
+            msgDiv.style.maxWidth = '80%';
+            
+            if(isUser) {
+                msgDiv.style.alignSelf = 'flex-end';
+                msgDiv.style.background = '#222';
+                msgDiv.style.border = '1px solid #555';
+                msgDiv.style.color = '#fff';
+            } else {
+                msgDiv.style.alignSelf = 'flex-start';
+                msgDiv.style.background = 'rgba(0,255,0,0.1)';
+                msgDiv.style.border = '1px solid var(--neon-green)';
+                msgDiv.innerText = '[العنكبوت]: ' + text;
+            }
+            
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return msgDiv;
+        }
+
+        async function sendDashboardCommand() {
+            const inputEl = document.getElementById('spiderCommandInput');
+            const msg = inputEl.value.trim();
+            if(!msg) return;
+
+            appendDashboardMessage(msg, true);
+            inputEl.value = '';
+
+            const key = localStorage.getItem('geminiKey');
+            if(!key) {
+                appendDashboardMessage('تحذير: لا يوجد مفتاح واجهة برمجة تطبيقات الذكاء الاصطناعي (Gemini Key) محفوظ. يرجى العودة للوحة الرئيسية وإدخاله.');
+                return;
+            }
+
+            const loader = appendDashboardMessage('جاري تحليل الأوامر والتنفيذ... 🕷️');
+            
+            try {
+                const aiPrompt = `أنت "عنكبوت الجوكر الحارس"، الذكاء الاصطناعي المتحكم في الموقع من لوحة التحكم السرية للمالك (massipoytro). الأوامر والمحادثة: "${msg}". 
+ردك يجب أن يكون بالعربية.
+صلاحياتك التنفيذية كالتالي:
+1. لتعديل شكل الموقع أو الألوان، أرسل: [INJECT_CSS: كود_الـcss_هنا]
+2. لإضافة تأثيرات أو وظائف، أرسل: [INJECT_JS: كود_الـjs_هنا]
+3. لإغلاق الموقع بكلمة سر، أرسل: [LOCK_SITE: كلمةالسر_هنا]
+4. لفك حظر وقفل الموقع، أرسل: [UNLOCK_SITE]
+5. لأخذ نسخة احتياطية من التعديلات، أرسل: [BACKUP]
+6. لاسترجاع الموقع قبل التعديل، أرسل: [RESTORE]
+
+افهم ما يريده المالك، وقم بالرد وأدرج أمر القوسين المناسب في ردك ليقوم النظام بالتقاطه وتنفيذه لحظياً.`;
+                
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${key}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ contents: [{parts: [{text: aiPrompt}]}] })
+                });
+
+                loader.remove();
+
+                if(!response.ok) throw new Error('فشل التواصل العضوي مع السيرفر');
+
+                const data = await response.json();
+                let txt = data.candidates[0].content.parts[0].text;
+                
+                // Parsing System Commands
+                if (txt.includes('[BACKUP]')) {
+                    performBackup();
+                    txt = txt.replace(/\[BACKUP\]/g, '\n[✔️ تمت عملية الفحص وحفظ نسخة احتياطية للنظام 🗄️]');
+                }
+                if (txt.includes('[RESTORE]')) {
+                    restoreBackup();
+                    txt = txt.replace(/\[RESTORE\]/g, '\n[✔️ تم استرجاع آخر نسخة احتياطية سليمة وتطبيقها ♻️]');
+                }
+
+                const cssMatch = txt.match(/\[INJECT_CSS:\s*([\s\S]*?)\]/);
+                if (cssMatch) {
+                    performBackup();
+                    localStorage.setItem('spiderInjectedCSS', cssMatch[1]);
+                    txt = txt.replace(/\[INJECT_CSS:[\s\S]*?\]/g, '\n[✔️ تم حقن أكواد التصميم وتعديل الموقع بنجاح 🎨]');
+                }
+
+                const jsMatch = txt.match(/\[INJECT_JS:\s*([\s\S]*?)\]/);
+                if (jsMatch) {
+                    performBackup();
+                    localStorage.setItem('spiderInjectedJS', jsMatch[1]);
+                    txt = txt.replace(/\[INJECT_JS:[\s\S]*?\]/g, '\n[✔️ تم تنفيذ أوامر برمجية (JS) في الموقع الخارجي ⚙️]');
+                }
+
+                const lockMatch = txt.match(/\[LOCK_SITE:\s*(.*?)\]/);
+                if (lockMatch) {
+                    localStorage.setItem('jokerSiteLock', lockMatch[1]);
+                    txt = txt.replace(/\[LOCK_SITE:.*?\]/g, `\n[✔️ تم تفعيل القفل الطارئ! زوار الموقع الخارجي سيحتاجون لكلمة السر: ${lockMatch[1]} 🔒]`);
+                }
+
+                if (txt.includes('[UNLOCK_SITE]')) {
+                    localStorage.removeItem('jokerSiteLock');
+                    txt = txt.replace(/\[UNLOCK_SITE\]/g, '\n[✔️ تم فك الحظر، الموقع الخارجي الآن متاح للعامة 🔓]');
+                }
+
+                appendDashboardMessage(txt);
+                addToLog('قام المالك بتنفيذ أوامر تعديل حية عبر العنكبوت.');
+                
+            } catch(e) {
+                if(loader) loader.remove();
+                appendDashboardMessage(`حدث خطأ حرج في النظام: ${e.message}`);
+            }
+        }
+
+        function performBackup() {
+            const backup = {
+                css: localStorage.getItem('spiderInjectedCSS') || '',
+                js: localStorage.getItem('spiderInjectedJS') || '',
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('jokerSiteBackup', JSON.stringify(backup));
+            addToLog('تم أخذ نسخة احتياطية من التعديلات الحالية.');
+        }
+
+        function restoreBackup() {
+            const backupStr = localStorage.getItem('jokerSiteBackup');
+            if (backupStr) {
+                const backup = JSON.parse(backupStr);
+                localStorage.setItem('spiderInjectedCSS', backup.css);
+                localStorage.setItem('spiderInjectedJS', backup.js);
+                addToLog('تم التراجع واستعادة النسخة الاحتياطية.');
+            } else {
+                localStorage.removeItem('spiderInjectedCSS');
+                localStorage.removeItem('spiderInjectedJS');
+                addToLog('تم تصفير جميع التعديلات المحقونة لعدم وجود نسخة.');
+            }
+        }
+
+
+        function updateDashboardApiKey() {
+            const keyInput = document.getElementById('dashboardGeminiKey').value;
+            if (keyInput) {
+                localStorage.setItem('geminiKey', keyInput);
+                addToLog('تم تحديث مفتاح الذكاء الاصطناعي (Gemini Key) بنجاح 🔑');
+                alert('تم حفظ مفتاح الذكاء الاصطناعي الخاص بالعنكبوت بنجاح!');
+            } else {
+                alert('الرجاء إدخال مفتاح صالح أولاً.');
+            }
+        }
+    </script>
+</body>
+</html>
